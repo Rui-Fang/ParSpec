@@ -1,0 +1,42 @@
+experiment:
+  name: parcae_1_3b_gsm8k_100
+  seed: 17
+  output_dir: outputs/parcae_1_3b_gsm8k_100
+
+model:
+  model_id: SandyResearch/parcae-1.3b
+  tokenizer_id: SandyResearch/parcae-tokenizer
+  target_depth: 8
+  draft_depths: [1, 2, 3, 4, 5, 6, 7]
+  dtype: bfloat16
+  device: cuda
+  compile: false
+
+data:
+  dataset_name: openai/gsm8k
+  dataset_config: main
+  split: test
+  text_column: question
+  prompt_template: "Solve this math problem step by step:\n{question}\n\nSolution:\n"
+  num_prompts: 100
+  min_chars: 80
+  max_chars: 1600
+  shuffle: true
+  cache_dir: data/cache/datasets
+  max_prompt_tokens: 192
+  max_eval_positions: 64
+
+acceptance:
+  temperatures: [0.0, 0.7, 1.0]
+  top_k_for_metrics: 2048
+  draft_lengths: [1, 2, 4, 8]
+  samples_per_position: 8
+
+latency:
+  warmup: 3
+  repeats: 10
+  prompt_indices: [0, 1, 2]
+
+logging:
+  aim_repo: .aim
+  tags: [feasibility, parcae, gsm8k, reasoning]
